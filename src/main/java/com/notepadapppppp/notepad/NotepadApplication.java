@@ -11,6 +11,8 @@ import javax.swing.filechooser.FileNameExtensionFilter;
 import java.awt.event.*;
 import java.io.*;
 
+import java.awt.*;
+
 @SpringBootApplication
 public class NotepadApplication extends JFrame implements ActionListener {
 	private JTextArea textArea;
@@ -37,14 +39,14 @@ public class NotepadApplication extends JFrame implements ActionListener {
 
 		JMenu fileMenu = new JMenu("文件(F)");
 		JMenu editMenu = new JMenu("编辑(E)");
-		// TODO: 扩展要求：可以在此添加 JMenu formatMenu = new JMenu("格式(O)");
+		JMenu formatMenu = new JMenu("格式(O)");
 		menuBar.add(fileMenu);
 		menuBar.add(editMenu);
-		// menuBar.add(formatMenu);
+		menuBar.add(formatMenu);
 
 		createFileMenuItems(fileMenu);
 		createEditMenuItems(editMenu);
-		// createFormatMenuItems(formatMenu); // TODO: 实现扩展要求
+		createFormatMenuItems(formatMenu);
 
 		fileChooser = new JFileChooser();
 		fileChooser.setFileFilter(new FileNameExtensionFilter("文本文件 (*.txt)", "txt"));
@@ -84,6 +86,11 @@ public class NotepadApplication extends JFrame implements ActionListener {
 		createMenuItem(editMenu, "全选(A)", "SelectAll");
 	}
 
+	private void createFormatMenuItems(JMenu formatMenu) {
+		createMenuItem(formatMenu, "字体(F)...", "SetFont");
+		createMenuItem(formatMenu, "颜色(C)...", "SetColor");
+	}
+
 	@Override
 	public void actionPerformed(ActionEvent e) {
 		String command = e.getActionCommand();
@@ -115,6 +122,12 @@ public class NotepadApplication extends JFrame implements ActionListener {
 				break;
 			case "Paste":
 				textArea.paste();
+				break;
+			case "SetFont":
+				handleSetFont();
+				break;
+			case "SetColor":
+				handleSetColor();
 				break;
 			default:
 				break;
@@ -165,6 +178,51 @@ public class NotepadApplication extends JFrame implements ActionListener {
 			} catch (IOException ex) {
 				JOptionPane.showMessageDialog(this, "打开文件失败: " + ex.getMessage(), "错误", JOptionPane.ERROR_MESSAGE);
 			}
+		}
+	}
+
+	private void handleSetFont() {
+		Font currentFont = textArea.getFont();
+
+		String[] fontNames = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
+		JComboBox<String> fontNameBox = new JComboBox<>(fontNames);
+		fontNameBox.setSelectedItem(currentFont.getName());
+
+		Integer[] fontSizes = { 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 48 };
+		JComboBox<Integer> fontSizeBox = new JComboBox<>(fontSizes);
+		fontSizeBox.setSelectedItem(currentFont.getSize());
+
+		JPanel fontPanel = new JPanel(new GridLayout(2, 2));
+		fontPanel.add(new JLabel("字体名称:"));
+		fontPanel.add(fontNameBox);
+		fontPanel.add(new JLabel("字号大小:"));
+		fontPanel.add(fontSizeBox);
+
+		int result = JOptionPane.showConfirmDialog(
+				this,
+				fontPanel,
+				"设置字体和字号",
+				JOptionPane.OK_CANCEL_OPTION,
+				JOptionPane.PLAIN_MESSAGE);
+
+		if (result == JOptionPane.OK_OPTION) {
+			String selectedFontName = (String) fontNameBox.getSelectedItem();
+			int selectedFontSize = (Integer) fontSizeBox.getSelectedItem();
+
+			Font newFont = new Font(selectedFontName, currentFont.getStyle(), selectedFontSize);
+			textArea.setFont(newFont);
+		}
+	}
+
+	private void handleSetColor() {
+		Color initialColor = textArea.getForeground();
+		Color selectedColor = JColorChooser.showDialog(
+				this,
+				"选择文字颜色",
+				initialColor);
+
+		if (selectedColor != null) {
+			textArea.setForeground(selectedColor);
 		}
 	}
 
