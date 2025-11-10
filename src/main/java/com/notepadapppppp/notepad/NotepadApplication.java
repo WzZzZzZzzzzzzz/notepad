@@ -15,10 +15,13 @@ import java.awt.*;
 
 @SpringBootApplication
 public class NotepadApplication extends JFrame implements ActionListener {
-	private JTextArea textArea;
-	private JFileChooser fileChooser;
-	private File currentFile;
-	private String initialText;
+
+	private JTextArea textArea; // 文本编辑区
+	private JFileChooser fileChooser; // 文件选择器
+	private File currentFile; // 当前打开或保存的文件对象
+	private String initialText; // 用于检查内容是否被修改的初始文本状态
+
+	// 构造函数：初始化界面
 
 	public NotepadApplication() {
 		setTitle("无标题 - Java记事本");
@@ -62,6 +65,8 @@ public class NotepadApplication extends JFrame implements ActionListener {
 		setVisible(true);
 	}
 
+	// 辅助方法：菜单创建
+
 	private void createMenuItem(JMenu menu, String text, String command) {
 		JMenuItem item = new JMenuItem(text);
 		item.setActionCommand(command);
@@ -90,6 +95,8 @@ public class NotepadApplication extends JFrame implements ActionListener {
 		createMenuItem(formatMenu, "字体(F)...", "SetFont");
 		createMenuItem(formatMenu, "颜色(C)...", "SetColor");
 	}
+
+	// 事件处理方法
 
 	@Override
 	public void actionPerformed(ActionEvent e) {
@@ -134,10 +141,14 @@ public class NotepadApplication extends JFrame implements ActionListener {
 		}
 	}
 
+	// 文件操作实现
+
+	/* 判断当前文件内容是否已被修改 */
 	private boolean isContentModified() {
 		return !textArea.getText().equals(initialText);
 	}
 
+	/* 新建文件操作 */
 	private void handleNew() {
 		if (isContentModified()) {
 			int result = showSaveConfirmationDialog();
@@ -156,6 +167,7 @@ public class NotepadApplication extends JFrame implements ActionListener {
 		setTitle("无标题 - Java记事本");
 	}
 
+	/* 打开文件操作 */
 	private void handleOpen() {
 		if (isContentModified()) {
 			int result = showSaveConfirmationDialog();
@@ -181,6 +193,7 @@ public class NotepadApplication extends JFrame implements ActionListener {
 		}
 	}
 
+	/* 创建格式菜单项 */
 	private void handleSetFont() {
 		Font currentFont = textArea.getFont();
 
@@ -214,6 +227,7 @@ public class NotepadApplication extends JFrame implements ActionListener {
 		}
 	}
 
+	/* 处理设置字体、字号功能 */
 	private void handleSetColor() {
 		Color initialColor = textArea.getForeground();
 		Color selectedColor = JColorChooser.showDialog(
@@ -226,6 +240,7 @@ public class NotepadApplication extends JFrame implements ActionListener {
 		}
 	}
 
+	/* 保存文件操作（返回 boolean 表示是否成功保存） */
 	private boolean handleSave() {
 		if (currentFile != null) {
 			return saveToFile(currentFile);
@@ -234,6 +249,7 @@ public class NotepadApplication extends JFrame implements ActionListener {
 		}
 	}
 
+	/* 另存为文件操作（返回 boolean 表示是否成功保存） */
 	private boolean handleSaveAs() {
 		if (fileChooser.showSaveDialog(this) == JFileChooser.APPROVE_OPTION) {
 			File selectedFile = fileChooser.getSelectedFile();
@@ -257,6 +273,7 @@ public class NotepadApplication extends JFrame implements ActionListener {
 		return false;
 	}
 
+	/* 实际将内容写入文件 */
 	private boolean saveToFile(File file) {
 		try (BufferedWriter writer = new BufferedWriter(new FileWriter(file))) {
 			textArea.write(writer);
@@ -270,6 +287,7 @@ public class NotepadApplication extends JFrame implements ActionListener {
 		}
 	}
 
+	/* 弹出保存确认对话框 */
 	private int showSaveConfirmationDialog() {
 		String fileName = (currentFile != null) ? currentFile.getName() : "无标题";
 		return JOptionPane.showConfirmDialog(
@@ -279,6 +297,7 @@ public class NotepadApplication extends JFrame implements ActionListener {
 				JOptionPane.YES_NO_CANCEL_OPTION);
 	}
 
+	/* 退出程序前检查和处理（课题要求：顺利关闭） */
 	private void exitApplication() {
 		if (isContentModified()) {
 			int result = showSaveConfirmationDialog();
@@ -286,7 +305,6 @@ public class NotepadApplication extends JFrame implements ActionListener {
 			if (result == JOptionPane.CANCEL_OPTION) {
 				return;
 			} else if (result == JOptionPane.YES_OPTION) {
-				// 用户选择保存
 				if (!handleSave()) {
 					return;
 				}
@@ -295,6 +313,8 @@ public class NotepadApplication extends JFrame implements ActionListener {
 
 		System.exit(0);
 	}
+
+	// 主方法
 
 	public static void main(String[] args) {
 		SwingUtilities.invokeLater(() -> new NotepadApplication());
