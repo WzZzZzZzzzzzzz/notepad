@@ -46,7 +46,6 @@ public class NotepadApplication extends JFrame implements ActionListener {
 		menuBar.add(fileMenu);
 		menuBar.add(editMenu);
 		menuBar.add(formatMenu);
-
 		createFileMenuItems(fileMenu);
 		createEditMenuItems(editMenu);
 		createFormatMenuItems(formatMenu);
